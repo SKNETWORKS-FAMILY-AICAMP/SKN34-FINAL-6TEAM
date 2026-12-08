@@ -55,23 +55,23 @@ def _score_document(query: str, text: str) -> int:
     return score
 
 
-def _company_index() -> dict[str, dict[str, Any]]:
-    return {company["id"]: company for company in DATA["companies"]}
+def _company_index(corpus: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {company["id"]: company for company in corpus["companies"]}
 
 
-def _source_index() -> dict[str, dict[str, Any]]:
-    return {source["id"]: source for source in DATA["sources"]}
+def _source_index(corpus: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {source["id"]: source for source in corpus["sources"]}
 
 
-def _financial_row(company_id: str, year: int) -> dict[str, Any] | None:
-    for item in DATA["financials"]:
+def _financial_row(corpus: dict[str, Any], company_id: str, year: int) -> dict[str, Any] | None:
+    for item in corpus["financials"]:
         if item["company_id"] == company_id and item["year"] == year:
             return item
     return None
 
 
-def _available_source(source_id: str, as_of: date) -> bool:
-    source = _source_index().get(source_id)
+def _available_source(corpus: dict[str, Any], source_id: str, as_of: date) -> bool:
+    source = _source_index(corpus).get(source_id)
     if source is None:
         return False
     published_at = source.get("published_at")
@@ -89,11 +89,13 @@ async def _notify(state: ResearchState, stage: str, progress: int, message: str)
     await asyncio.sleep(0.15)
 
 
-def build_research_graph() -> Any:
+def build_research_graph(corpus: dict[str, Any] | None = None) -> Any:
+    corpus = corpus or DATA
+
     async def resolve_companies(state: ResearchState) -> dict[str, Any]:
         await _notify(state, "기업 식별", 15, "종목코드와 분석 범위를 확인하고 있습니다.")
         selected = set(state["request"]["company_ids"])
-        companies = [company for company in DATA["companies"] if company["id"] in selected]
+        companies = [company for company in corpus["companies"] if company["id"] in selected]
         return {"companies": companies}
 
     async def retrieve_evidence(state: ResearchState) -> dict[str, Any]:
@@ -107,9 +109,9 @@ def build_research_graph() -> Any:
 
         candidate_sources = [
             source
-            for source in DATA["sources"]
+            for source in corpus["sources"]
             if (source["company_id"] is None or source["company_id"] in selected)
-            and _available_source(source["id"], as_of)
+            and _available_source(corpus, source["id"], as_of)
         ]
         ranked = sorted(
             candidate_sources,
@@ -125,27 +127,27 @@ def build_research_graph() -> Any:
 
         for company_id in selected:
             for year in range(start_year, end_year + 1):
-                row = _financial_row(company_id, year)
-                if row and _available_source(row["source_id"], as_of):
+                row = _financial_row(corpus, company_id, year)
+                if row and _available_source(corpus, row["source_id"], as_of):
                     chosen_ids.append(row["source_id"])
-        for event in DATA["events"]:
+        for event in corpus["events"]:
             event_day = _parse_day(event["date"])
             if (
                 event["company_id"] in selected
                 and start_year <= event_day.year <= end_year
                 and event_day <= as_of
-                and all(_available_source(source_id, as_of) for source_id in event["source_ids"])
+                and all(_available_source(corpus, source_id, as_of) for source_id in event["source_ids"])
             ):
                 chosen_ids.extend(event["source_ids"])
-        for discrepancy in DATA["discrepancies"]:
+        for discrepancy in corpus["discrepancies"]:
             if (
                 discrepancy["company_id"] in selected
                 and start_year <= discrepancy["year"] <= end_year
-                and all(_available_source(item, as_of) for item in discrepancy["source_ids"])
+                and all(_available_source(corpus, item, as_of) for item in discrepancy["source_ids"])
             ):
                 chosen_ids.extend(discrepancy["source_ids"])
 
-        source_index = _source_index()
+        source_index = _source_index(corpus)
         unique_ids = list(dict.fromkeys(chosen_ids))
         evidence = [source_index[item] for item in unique_ids if item in source_index]
         return {
@@ -164,15 +166,15 @@ def build_research_graph() -> Any:
         as_of = _parse_day(request["as_of"])
         rows: list[dict[str, Any]] = []
         missing: list[str] = []
-        companies = _company_index()
+        companies = _company_index(corpus)
         for company_id in request["company_ids"]:
             for year in range(request["period_start"], request["period_end"] + 1):
-                row = _financial_row(company_id, year)
+                row = _financial_row(corpus, company_id, year)
                 label = f"{companies[company_id]['name']} FY{year}"
                 if row is None:
                     missing.append(f"{label}: 시연 재무 자료가 없습니다.")
                     continue
-                if not _available_source(row["source_id"], as_of):
+                if not _available_source(corpus, row["source_id"], as_of):
                     missing.append(
                         f"{label}: 근거 문서 {row['source_id']}가 기준일({as_of.isoformat()}) 이후 공개됐습니다."
                     )
@@ -229,11 +231,11 @@ def build_research_graph() -> Any:
         request = state["request"]
         as_of = _parse_day(request["as_of"])
         discrepancies = []
-        for item in DATA["discrepancies"]:
+        for item in corpus["discrepancies"]:
             if (
                 item["company_id"] in request["company_ids"]
                 and request["period_start"] <= item["year"] <= request["period_end"]
-                and all(_available_source(source_id, as_of) for source_id in item["source_ids"])
+                and all(_available_source(corpus, source_id, as_of) for source_id in item["source_ids"])
             ):
                 discrepancies.append(item)
                 validations.append(
@@ -257,18 +259,18 @@ def build_research_graph() -> Any:
         metrics = state.get("metrics", [])
         sources = state.get("sources", [])
         events = []
-        for item in DATA["events"]:
+        for item in corpus["events"]:
             event_date = _parse_day(item["date"])
             if (
                 item["company_id"] in request["company_ids"]
                 and start_year <= event_date.year <= end_year
                 and event_date <= as_of
-                and all(_available_source(source_id, as_of) for source_id in item["source_ids"])
+                and all(_available_source(corpus, source_id, as_of) for source_id in item["source_ids"])
             ):
                 events.append(
                     {
                         **item,
-                        "company_name": _company_index()[item["company_id"]]["name"],
+                        "company_name": _company_index(corpus)[item["company_id"]]["name"],
                     }
                 )
 
@@ -338,7 +340,7 @@ def build_research_graph() -> Any:
             + [source_id for item in state.get("discrepancies", []) for source_id in item["source_ids"]]
             + [source["id"] for source in sources]
         ))
-        source_index = _source_index()
+        source_index = _source_index(corpus)
         report_sources = [source_index[source_id] for source_id in source_ids if source_id in source_index]
 
         report = {
