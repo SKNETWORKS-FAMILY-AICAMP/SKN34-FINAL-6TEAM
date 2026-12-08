@@ -1,0 +1,189 @@
+{
+  "companies": [
+    {
+      "id": "naver",
+      "name": "NAVER",
+      "stock_code": "035420",
+      "market": "KOSPI",
+      "sector": "인터넷 플랫폼",
+      "summary": "검색·커머스·핀테크·콘텐츠·클라우드 사업을 운영하며 HyperCLOVA X 기반 AI 서비스를 확대하고 있습니다."
+    },
+    {
+      "id": "kakao",
+      "name": "카카오",
+      "stock_code": "035720",
+      "market": "KOSPI",
+      "sector": "인터넷 플랫폼",
+      "summary": "메신저와 콘텐츠·플랫폼 사업을 운영하며 Kanana 모델 및 AI 서비스를 공개했습니다."
+    },
+    {
+      "id": "saltlux",
+      "name": "솔트룩스",
+      "stock_code": "304100",
+      "market": "KOSDAQ",
+      "sector": "AI 소프트웨어",
+      "summary": "기업·공공기관 대상 AI 소프트웨어와 LUXIA 계열 LLM 및 생성형 AI 어플라이언스를 제공합니다."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S07",
+      "company_id": "naver",
+      "title": "NAVER 2024년 4분기·연간 실적 발표",
+      "source_type": "회사 실적발표",
+      "published_at": "2025-02-07",
+      "location": "연간 실적 요약",
+      "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=32263",
+      "excerpt": "2024년 연결 연간 매출은 10조 7,377억 원, 영업이익은 1조 9,793억 원입니다.",
+      "search_text": "NAVER 네이버 FY2024 연간 연결 매출 매출액 영업이익 이익률 재무 실적 2025년 2월 7일"
+    },
+    {
+      "id": "S08",
+      "company_id": "kakao",
+      "title": "카카오 2024년 연간 실적 발표",
+      "source_type": "회사 실적발표",
+      "published_at": "2025-02-13",
+      "location": "연간 연결 실적",
+      "url": "https://www.kakaocorp.com/page/detail/11465?lang=KOR",
+      "excerpt": "2024년 연결 기준 매출 7조 8,738억 원, 영업이익 4,915억 원, 영업이익률 6.2%를 발표했습니다.",
+      "search_text": "카카오 Kakao 2024 FY 연간 연결 매출 영업이익 영업이익률 K-IFRS 실적 발표"
+    },
+    {
+      "id": "S09",
+      "company_id": "kakao",
+      "title": "카카오 2024 ESG 보고서",
+      "source_type": "ESG 보고서",
+      "published_at": "2025-06-25",
+      "location": "143쪽, 경제 성과",
+      "url": "https://www.kakaocorp.com/media/esg-resource/pdf/Kakao_ESGReport2024_KR.pdf#page=143",
+      "excerpt": "2024년 연결 기준 매출 7조 8,716억 원, 영업이익 4,602억 원으로 기재되어 있습니다.",
+      "search_text": "카카오 Kakao 2024 ESG 보고서 매출 영업이익 연결 4602억원 78716억원 수치 차이"
+    },
+    {
+      "id": "S10",
+      "company_id": "naver",
+      "title": "HyperCLOVA X 신규 모델 HCX-DASH 공개",
+      "source_type": "회사 발표",
+      "published_at": "2024-04-26",
+      "location": "보도자료 본문",
+      "url": "https://navercorp.com/media/pressReleasesDetail?seq=31745",
+      "excerpt": "NAVER는 2024년 4월 26일 HyperCLOVA X의 신규 모델 HCX-DASH를 공개했습니다.",
+      "search_text": "NAVER 네이버 AI 제품 기술 발표 HyperCLOVA X HCX-DASH 대시 모델 출시 비용 속도 2024"
+    },
+    {
+      "id": "S11",
+      "company_id": "kakao",
+      "title": "if(kakaoAI)2024에서 Kanana 공개",
+      "source_type": "회사 발표",
+      "published_at": "2024-10-22",
+      "location": "보도자료 본문",
+      "url": "https://www.kakaocorp.com/page/detail/11293",
+      "excerpt": "카카오는 2024년 10월 22일 통합 AI 브랜드 Kanana와 생성형 AI 모델 방향을 공개했습니다.",
+      "search_text": "카카오 AI 제품 기술 발표 Kanana 카나나 모델 생성형 AI if kakaoAI 2024"
+    },
+    {
+      "id": "S17",
+      "company_id": "saltlux",
+      "title": "솔트룩스 제44기 사업보고서",
+      "source_type": "사업보고서",
+      "published_at": "2025-03-19",
+      "location": "연결 포괄손익계산서",
+      "url": "https://kind.krx.co.kr/external/2025/03/19/000492/20250319002468/11011.htm",
+      "excerpt": "FY2024 연결 영업수익 459억 원, 영업손실 66억 원을 기재했습니다. 같은 표에 FY2022~FY2024 값이 있습니다.",
+      "search_text": "솔트룩스 Saltlux FY2024 사업보고서 연결 영업수익 매출 영업손실 재무 2022 2023 2024"
+    },
+    {
+      "id": "S18",
+      "company_id": "kakao",
+      "title": "카카오 연결재무제표 2024",
+      "source_type": "IR 재무제표",
+      "published_at": "2025-03-18",
+      "location": "연결 손익계산서, 단위 백만 원",
+      "url": "https://www.kakaocorp.com/ir/financialInformation/consolidatedFinancialStatements?selectedYear=2024",
+      "excerpt": "2024년 연결 영업수익 7,864,033백만 원과 영업이익 495,278백만 원을 표시합니다.",
+      "search_text": "카카오 Kakao FY2024 연결 재무제표 영업수익 매출 영업이익 IR 재무정보"
+    },
+    {
+      "id": "S19",
+      "company_id": "kakao",
+      "title": "카카오 연결재무제표 2023",
+      "source_type": "IR 재무제표",
+      "published_at": "2024-03-14",
+      "location": "연결 손익계산서, 단위 백만 원",
+      "url": "https://www.kakaocorp.com/ir/financialInformation/consolidatedFinancialStatements?selectedYear=2023",
+      "excerpt": "FY2023 연결 영업수익 7,557,002백만 원과 영업이익 460,858백만 원을 표시합니다.",
+      "search_text": "카카오 Kakao FY2023 연결 재무제표 영업수익 매출 영업이익 IR 재무정보"
+    },
+    {
+      "id": "S20",
+      "company_id": "kakao",
+      "title": "카카오 2022년 연간 실적 발표",
+      "source_type": "회사 실적발표",
+      "published_at": "2023-02-10",
+      "location": "연간 연결 실적",
+      "url": "https://www.kakaocorp.com/page/detail/9887",
+      "excerpt": "2022년 연결 연간 매출 7조 1,071억 원, 영업이익 5,805억 원을 발표했습니다.",
+      "search_text": "카카오 Kakao FY2022 연간 연결 매출 영업이익 실적 발표"
+    },
+    {
+      "id": "S21",
+      "company_id": "naver",
+      "title": "NAVER 2024 통합보고서 재무제표",
+      "source_type": "통합보고서",
+      "published_at": "2025-06-20",
+      "location": "196쪽, 연결포괄손익계산서",
+      "url": "https://www.navercorp.com/api/article/read/a6008e6b-2d43-4a86-b81c-b506259ab512/NAVER_Integrated_Report_2024_KOR.pdf#page=196",
+      "excerpt": "FY2022~FY2024 연결 영업수익과 영업이익을 원 단위로 제시합니다.",
+      "search_text": "NAVER 네이버 2024 통합보고서 연결포괄손익계산서 2022 2023 2024 매출 영업수익 영업이익"
+    },
+    {
+      "id": "S22",
+      "company_id": "saltlux",
+      "title": "생성형 AI 어플라이언스 LUXIA-ON 소개",
+      "source_type": "회사 발표",
+      "published_at": "2024-04-16",
+      "location": "홍보자료 본문",
+      "url": "https://www.saltlux.com/kor/board/view.do?brdIdx=322&mId=65",
+      "excerpt": "솔트룩스는 2024년 3월 LUXIA-ON을 출시했습니다. 기업 내부에 설치하는 생성형 AI 어플라이언스입니다.",
+      "search_text": "솔트룩스 Saltlux AI 제품 발표 루시아 온 LUXIA-ON 생성형 AI 어플라이언스 온프레미스"
+    },
+    {
+      "id": "S23",
+      "company_id": "saltlux",
+      "title": "Saltlux AI Conference 2024",
+      "source_type": "회사 발표",
+      "published_at": "2024-05-30",
+      "location": "행사 발표",
+      "url": "https://www.saltlux.com/kor/board/view.do?brdIdx=6995&mId=65",
+      "excerpt": "솔트룩스는 2024년 5월 행사에서 자체 LLM LUXIA 2와 LUXIA-ON, 구버를 소개했습니다.",
+      "search_text": "솔트룩스 Saltlux AI 기술 LUXIA 2 루시아2 구버 Goover 생성형 AI 공개"
+    }
+  ],
+  "financials": [
+    {"company_id":"naver","year":2022,"revenue_krw":8220078708810,"operating_profit_krw":1304664410543,"scope":"연결","currency":"KRW","source_id":"S21"},
+    {"company_id":"naver","year":2023,"revenue_krw":9670643576585,"operating_profit_krw":1488820269608,"scope":"연결","currency":"KRW","source_id":"S21"},
+    {"company_id":"naver","year":2024,"revenue_krw":10737719264647,"operating_profit_krw":1979263438827,"scope":"연결","currency":"KRW","source_id":"S21"},
+    {"company_id":"kakao","year":2022,"revenue_krw":7107100000000,"operating_profit_krw":580500000000,"scope":"연결","currency":"KRW","source_id":"S20"},
+    {"company_id":"kakao","year":2023,"revenue_krw":7557002000000,"operating_profit_krw":460858000000,"scope":"연결","currency":"KRW","source_id":"S19"},
+    {"company_id":"kakao","year":2024,"revenue_krw":7864033000000,"operating_profit_krw":495278000000,"scope":"연결","currency":"KRW","source_id":"S18"},
+    {"company_id":"saltlux","year":2022,"revenue_krw":30313561776,"operating_profit_krw":-1959183772,"scope":"연결","currency":"KRW","source_id":"S17"},
+    {"company_id":"saltlux","year":2023,"revenue_krw":30828903129,"operating_profit_krw":-9292178997,"scope":"연결","currency":"KRW","source_id":"S17"},
+    {"company_id":"saltlux","year":2024,"revenue_krw":45944417924,"operating_profit_krw":-6631928392,"scope":"연결","currency":"KRW","source_id":"S17"}
+  ],
+  "events": [
+    {"company_id":"naver","date":"2024-04-26","title":"HyperCLOVA X HCX-DASH 공개","summary":"기존 모델보다 빠르고 비용을 낮춘 HyperCLOVA X 신규 모델을 공개했습니다.","source_ids":["S10"],"kind":"모델 공개"},
+    {"company_id":"kakao","date":"2024-10-22","title":"AI 통합 브랜드 Kanana 공개","summary":"if(kakaoAI)2024에서 Kanana 브랜드와 그룹 AI 방향, 생성형 AI 모델 라인업을 소개했습니다.","source_ids":["S11"],"kind":"브랜드·모델 공개"},
+    {"company_id":"saltlux","date":"2024-03-20","title":"생성형 AI 어플라이언스 LUXIA-ON 출시","summary":"기업 내부에 설치해 사내 문서 기반 생성형 AI를 구축하는 하드웨어 일체형 제품을 공개했습니다.","source_ids":["S22"],"kind":"제품 출시"},
+    {"company_id":"saltlux","date":"2024-05-30","title":"LUXIA 2와 Goover 소개","summary":"Saltlux AI Conference 2024에서 자체 LLM LUXIA 2와 생성형 AI 제품·서비스를 소개했습니다.","source_ids":["S23"],"kind":"모델·서비스 공개"}
+  ],
+  "discrepancies": [
+    {
+      "id":"KAKAO-FY2024-OPERATING-PROFIT",
+      "company_id":"kakao",
+      "year":2024,
+      "metric":"영업이익",
+      "message":"카카오 FY2024 영업이익은 문서 종류와 공개 시점에 따라 차이가 있습니다. 실적 발표(S08)는 4,915억 원, 통합재무제표(S18)는 4,952.78억 원, ESG 보고서(S09)는 4,602억 원입니다. 현재 비교표에는 연결재무제표(S18)를 표시하고 세 값을 섞지 않았습니다.",
+      "source_ids":["S08","S09","S18"]
+    }
+  ]
+}
