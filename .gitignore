@@ -10,3 +10,6 @@ frontend/dist/
 backend/.env
 frontend/.env
 *.log
+*.db
+*.sqlite
+*.sqlite3
