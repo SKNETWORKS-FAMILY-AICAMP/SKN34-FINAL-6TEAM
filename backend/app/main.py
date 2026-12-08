@@ -20,6 +20,7 @@ from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.pdfgen import canvas
 
 from .engine import DATA, build_research_graph
+from .storage import DatabaseStore
 
 
 class CreateRunRequest(BaseModel):
@@ -30,30 +31,30 @@ class CreateRunRequest(BaseModel):
     as_of: date = Field(default=date(2025, 6, 30))
 
 
-RUNS: dict[str, dict[str, Any]] = {}
-REPORTS: dict[str, dict[str, Any]] = {}
-IDEMPOTENCY: dict[str, tuple[str, str]] = {}
-GRAPH = build_research_graph()
-
-
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-async def _worker(queue: asyncio.Queue[str]) -> None:
+async def _worker(queue: asyncio.Queue[str], graph: Any, store: DatabaseStore) -> None:
     while True:
         run_id = await queue.get()
-        run = RUNS.get(run_id)
+        run = store.get_run(run_id)
         if run is None:
             queue.task_done()
             continue
-        run.update(status="running", stage="대기열에서 실행 시작", progress=5, updated_at=_now())
+        store.update_run(
+            run_id,
+            status="running",
+            stage="대기열에서 실행 시작",
+            progress=5,
+            message="분석을 시작했습니다.",
+        )
 
         async def update_progress(stage: str, progress: int, message: str) -> None:
-            run.update(stage=stage, progress=progress, message=message, updated_at=_now())
+            store.update_run(run_id, stage=stage, progress=progress, message=message)
 
         try:
-            result = await GRAPH.ainvoke(
+            result = await graph.ainvoke(
                 {
                     "request": run["request"],
                     "report_id": run["report_id"],
@@ -61,22 +62,15 @@ async def _worker(queue: asyncio.Queue[str]) -> None:
                 }
             )
             report = result["report"]
-            REPORTS[report["id"]] = report
-            run.update(
-                status=report["status"],
-                stage="완료",
-                progress=100,
-                report_id=report["id"],
-                missing_items=report["missing_items"],
-                updated_at=_now(),
-            )
+            store.save_report(run_id, report)
         except Exception as exc:  # the run API returns a stable failure state to the demo UI
-            run.update(
+            store.update_run(
+                run_id,
                 status="failed",
                 stage="실패",
                 progress=100,
                 error=f"분석 실행 중 오류가 발생했습니다: {type(exc).__name__}",
-                updated_at=_now(),
+                message="분석 중 오류가 발생했습니다.",
             )
         finally:
             queue.task_done()
@@ -84,15 +78,25 @@ async def _worker(queue: asyncio.Queue[str]) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    store = DatabaseStore()
+    store.initialize()
+    data = store.seed_and_load(DATA)
+    graph = build_research_graph(data)
     queue: asyncio.Queue[str] = asyncio.Queue()
+    app.state.store = store
+    app.state.data = data
+    app.state.graph = graph
     app.state.queue = queue
-    worker_task = asyncio.create_task(_worker(queue))
+    for run_id in store.recover_runs():
+        queue.put_nowait(run_id)
+    worker_task = asyncio.create_task(_worker(queue, graph, store))
     yield
     worker_task.cancel()
     try:
         await worker_task
     except asyncio.CancelledError:
         pass
+    store.dispose()
 
 
 app = FastAPI(
@@ -112,12 +116,16 @@ app.add_middleware(
 
 @app.get("/api/health")
 async def health() -> dict[str, str]:
-    return {"status": "ok", "mode": "fixed-demo-data"}
+    return {
+        "status": "ok",
+        "mode": "normalized-demo-corpus",
+        "storage": app.state.store.backend_name,
+    }
 
 
 @app.get("/api/companies")
 async def companies() -> list[dict[str, Any]]:
-    return DATA["companies"]
+    return app.state.data["companies"]
 
 
 @app.post("/api/runs", status_code=202)
@@ -130,7 +138,7 @@ async def create_run(
         raise HTTPException(status_code=422, detail="period_end는 period_start보다 빠를 수 없습니다.")
     if len(set(payload.company_ids)) != len(payload.company_ids):
         raise HTTPException(status_code=422, detail="같은 기업을 중복 선택할 수 없습니다.")
-    known_ids = {company["id"] for company in DATA["companies"]}
+    known_ids = {company["id"] for company in app.state.data["companies"]}
     unknown_ids = sorted(set(payload.company_ids) - known_ids)
     if unknown_ids:
         raise HTTPException(status_code=422, detail=f"알 수 없는 기업 ID: {', '.join(unknown_ids)}")
@@ -140,14 +148,6 @@ async def create_run(
         json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
     ).hexdigest()
     idempotency_scope = f"demo-team:{idempotency_key}"
-    previous = IDEMPOTENCY.get(idempotency_scope)
-    if previous:
-        previous_hash, previous_run_id = previous
-        if previous_hash != request_hash:
-            raise HTTPException(status_code=409, detail="같은 요청 키에 다른 입력이 전달됐습니다.")
-        response.headers["Idempotent-Replay"] = "true"
-        return RUNS[previous_run_id]
-
     run_id = str(uuid4())
     report_id = str(uuid4())
     run = {
@@ -162,15 +162,26 @@ async def create_run(
         "request": normalized,
         "missing_items": [],
     }
-    RUNS[run_id] = run
-    IDEMPOTENCY[idempotency_scope] = (request_hash, run_id)
-    await app.state.queue.put(run_id)
-    return run
+    try:
+        saved_run, replay = app.state.store.create_run(
+            run,
+            request_hash=request_hash,
+            request_key=idempotency_scope,
+        )
+    except ValueError as exc:
+        if str(exc) == "idempotency_conflict":
+            raise HTTPException(status_code=409, detail="같은 요청 키에 다른 입력이 전달됐습니다.") from exc
+        raise
+    if replay:
+        response.headers["Idempotent-Replay"] = "true"
+        return saved_run
+    await app.state.queue.put(saved_run["id"])
+    return saved_run
 
 
 @app.get("/api/runs/{run_id}")
 async def get_run(run_id: str) -> dict[str, Any]:
-    run = RUNS.get(run_id)
+    run = app.state.store.get_run(run_id)
     if run is None:
         raise HTTPException(status_code=404, detail="실행을 찾을 수 없습니다.")
     return run
@@ -178,7 +189,7 @@ async def get_run(run_id: str) -> dict[str, Any]:
 
 @app.get("/api/reports/{report_id}")
 async def get_report(report_id: str) -> dict[str, Any]:
-    report = REPORTS.get(report_id)
+    report = app.state.store.get_report(report_id)
     if report is None:
         raise HTTPException(status_code=404, detail="리포트를 아직 찾을 수 없습니다.")
     return report
@@ -306,7 +317,7 @@ def _format_number(value: int) -> str:
 
 @app.get("/api/reports/{report_id}/pdf")
 async def download_report_pdf(report_id: str) -> StreamingResponse:
-    report = REPORTS.get(report_id)
+    report = app.state.store.get_report(report_id)
     if report is None:
         raise HTTPException(status_code=404, detail="리포트를 찾을 수 없습니다.")
     pdf_bytes = _make_pdf(report)
